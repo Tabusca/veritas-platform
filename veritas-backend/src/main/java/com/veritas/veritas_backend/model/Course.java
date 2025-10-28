@@ -18,7 +18,7 @@ public class Course {
     @Column(name = "description")
     private String description;
 
-    // Mapare de la professor_name (SQL) la professorName (Java)
-    @Column(name = "professor_name")
-    private String professorName;
+    @ManyToOne
+    @JoinColumn(name = "professor_id") // Coloana din DB care face legătura
+    private User professor;
 }

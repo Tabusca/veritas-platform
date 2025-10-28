@@ -14,25 +14,20 @@ public class Submission {
     private Integer id;
 
     // --- Relațiile ---
-    // O Temă aparține UNUI Curs
     @ManyToOne
     @JoinColumn(name = "course_id")
     private Course course;
 
-    // O Temă aparține UNUI Student
     @ManyToOne
     @JoinColumn(name = "student_id")
-    private Student student;
+    private User student;
 
-    // --- Restul coloanelor ---
     @Column(name = "content_text")
     private String contentText;
 
     @Column(name = "submission_date")
     private LocalDateTime submissionDate;
 
-    // Folosesc Integer (obiect) in loc de int (primitiv)
-    // pentru a permite valori NULL
     @Column(name = "ai_detection_score")
     private Integer aiDetectionScore;
 

@@ -1,12 +1,12 @@
 package com.veritas.veritas_backend.service;
 
 import com.veritas.veritas_backend.model.Course;
-import com.veritas.veritas_backend.model.Student;
 import com.veritas.veritas_backend.model.Submission;
+import com.veritas.veritas_backend.model.User; // Importă User în loc de Student
 import com.veritas.veritas_backend.repository.CourseRepository;
-import com.veritas.veritas_backend.repository.StudentRepository;
 import com.veritas.veritas_backend.repository.SubmissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder; // Importă Security
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,31 +18,26 @@ public class SubmissionService {
     @Autowired
     private SubmissionRepository submissionRepository;
 
-    // Avem nevoie și de celelalte repo-uri pentru a valida ID-urile
     @Autowired
     private CourseRepository courseRepository;
 
-    @Autowired
-    private StudentRepository studentRepository;
+    // Am șters StudentRepository, nu mai este necesar
 
     // --- Logica de business pentru creare ---
-    public Submission createSubmission(Integer courseId, Integer studentId, String contentText) {
-        // 1. Caută entitățile reale după ID
+    public Submission createSubmission(Integer courseId, String contentText) {
+        // 1. Ia studentul din token-ul de securitate
+        User student = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new RuntimeException("Course not found with id: " + courseId));
-
-        Student student = studentRepository.findById(studentId)
-                .orElseThrow(() -> new RuntimeException("Student not found with id: " + studentId));
 
         // 2. Creează obiectul Submission nou
         Submission newSubmission = new Submission();
         newSubmission.setCourse(course);
-        newSubmission.setStudent(student);
+        newSubmission.setStudent(student); // Setează studentul autentificat
         newSubmission.setContentText(contentText);
         newSubmission.setSubmissionDate(LocalDateTime.now());
-        // aiDetectionScore și grade sunt lăsate null by default
 
-        // 3. Salvează și returnează
         return submissionRepository.save(newSubmission);
     }
 
@@ -56,7 +51,15 @@ public class SubmissionService {
         return submissionRepository.findAllByCourseId(courseId);
     }
 
-    public List<Submission> getSubmissionsByStudent(Integer studentId) {
+    // --- Această metodă este PENTRU STUDENȚI ("Notele Mele") ---
+    public List<Submission> getSubmissionsByStudent() {
+        // Ia studentul din token
+        User student = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return submissionRepository.findAllByStudentId(student.getId());
+    }
+
+    // Adaugă această metodă nouă pentru profesori
+    public List<Submission> getSubmissionsByStudentId(Integer studentId) {
         return submissionRepository.findAllByStudentId(studentId);
     }
 

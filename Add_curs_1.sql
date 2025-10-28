@@ -1,0 +1,13 @@
+SET FOREIGN_KEY_CHECKS=0;
+
+ALTER TABLE Course
+DROP COLUMN professor_name;
+
+ALTER TABLE Course
+ADD COLUMN professor_id INT NULL;
+
+ALTER TABLE Course
+ADD CONSTRAINT fk_course_professor
+FOREIGN KEY (professor_id) REFERENCES User(id);
+
+SET FOREIGN_KEY_CHECKS=1;

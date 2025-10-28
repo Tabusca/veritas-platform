@@ -7,6 +7,5 @@ import lombok.Data;
 @Data
 public class SubmissionRequest {
     private Integer courseId;
-    private Integer studentId;
     private String contentText;
 }
